@@ -16,35 +16,46 @@
     <DefineConstants>$(DefineConstants);Android</DefineConstants>
   </PropertyGroup>
 
+  <PropertyGroup Condition="'$(AurisFoundation)' == 'true'">
+    <ApplicationId>org.projectauris.foundation</ApplicationId>
+    <ApplicationDisplayVersion>0.4.3</ApplicationDisplayVersion>
+    <ApplicationVersion>1</ApplicationVersion>
+    <AndroidManifest>Properties/AurisFoundationManifest.xml</AndroidManifest>
+    <DefineConstants>$(DefineConstants);AurisFoundation</DefineConstants>
+  </PropertyGroup>
+
   <PropertyGroup>
     <DefineConstants Condition="'$(NotDebuggable)' == true">$(DefineConstants);NotDebuggable</DefineConstants>
   </PropertyGroup>
 
-  <PropertyGroup Condition="'$(NoDemo)' == true">
+  <PropertyGroup Condition="'$(NoDemo)' == true And '$(AurisFoundation)' != 'true'">
     <ApplicationId>me.timschneeberger.galaxybudsclient</ApplicationId>
   </PropertyGroup>
 
-  <PropertyGroup Condition="'$(NoDemo)' == false Or '$(NoDemo)' == ''">
+  <PropertyGroup Condition="('$(NoDemo)' == false Or '$(NoDemo)' == '') And '$(AurisFoundation)' != 'true'">
     <ApplicationId>me.timschneeberger.galaxybudsclient.demo</ApplicationId>
   </PropertyGroup>
   
-  <ItemGroup Condition="'$(NoDemo)' == true">
+  <ItemGroup Condition="'$(NoDemo)' == true And '$(AurisFoundation)' != 'true'">
     <AndroidResource Include="Icons/full/**">
       <Link>Resources/%(RecursiveDir)%(Filename)%(Extension)</Link>
     </AndroidResource>
   </ItemGroup>
   
-  <ItemGroup Condition="'$(NoDemo)' == false Or '$(NoDemo)' == ''">
+  <ItemGroup Condition="('$(NoDemo)' == false Or '$(NoDemo)' == '') And '$(AurisFoundation)' != 'true'">
     <AndroidResource Include="Icons/demo/**">
       <Link>Resources/%(RecursiveDir)%(Filename)%(Extension)</Link>
     </AndroidResource>
   </ItemGroup>
   
-  <PropertyGroup Condition="'$(NoDemo)' == true">
+  <PropertyGroup Condition="'$(NoDemo)' == true And '$(AurisFoundation)' != 'true'">
     <DefineConstants>$(DefineConstants);RequestFullVersion</DefineConstants>
   </PropertyGroup>
           
   <ItemGroup>
+    <AndroidResource Include="Icons/Foundation/**" Condition="'$(AurisFoundation)' == 'true'">
+      <Link>Resources/%(RecursiveDir)%(Filename)%(Extension)</Link>
+    </AndroidResource>
     <PackageReference Include="Avalonia.Android" Version="$(AvaloniaVersion)" />
     <PackageReference Include="Xamarin.AndroidX.Core.SplashScreen" Version="1.2.0" />
   </ItemGroup>

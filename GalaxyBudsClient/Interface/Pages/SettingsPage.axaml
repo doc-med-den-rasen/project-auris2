@@ -22,19 +22,16 @@
     <ScrollViewer>
         <StackPanel Spacing="8" Margin="{StaticResource AppPageMargin}">
             <DockPanel>
-                <Image Source="{OnPlatform '/Resources/icon.ico', Android='/Resources/Android/Orange/android/res/mipmap-xxxhdpi/ic_launcher.png'}"
-                       DockPanel.Dock="Left"
-                       Height="78"
-                       RenderOptions.BitmapInterpolationMode="HighQuality" />
+
 
                 <StackPanel Spacing="{StaticResource SettingsSubtitleTextSpacing}" Margin="12 0">
-                    <TextBlock Text="Galaxy Buds Manager"
+                    <TextBlock Text="AURIS Foundation · 0.4.3"
                                Theme="{StaticResource BoldTitleTextBlockStyle}" />
 
                     <TextBlock Text="{Binding CurrentVersion}"
                                Theme="{StaticResource BodyTextBlockStyle}" />
 
-                    <TextBlock Text="GPL-3.0"
+                    <TextBlock Text="Auf Basis von GalaxyBudsClient · GPL-3.0 · Unabhängiger Forschungsbuild"
                                Theme="{StaticResource CaptionTextBlockStyle}" />
 
                     <TextBlock Theme="{StaticResource CaptionTextBlockStyle}"

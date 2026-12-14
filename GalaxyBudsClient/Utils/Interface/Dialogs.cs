@@ -3,6 +3,7 @@ using System.Threading.Tasks;
 using Avalonia.Controls;
 using FluentAvalonia.UI.Controls;
 using GalaxyBudsClient.Generated.I18N;
+using GalaxyBudsClient.Interface.Dialogs;
 using GalaxyBudsClient.Interface;
 using GalaxyBudsClient.Interface.Developer;
 using GalaxyBudsClient.Platform;

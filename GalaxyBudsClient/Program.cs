@@ -79,6 +79,7 @@ public static class Program
             config = config.MinimumLevel.Warning();
         }
         
+#if !AurisFoundation
         if (!Settings.Data.DisableCrashReporting)
         {
             CrashReports.SetupCrashHandler();
@@ -90,6 +91,7 @@ public static class Program
             });
         }
         
+#endif
         if (!Directory.Exists(PlatformUtils.AppDataPath))
             Directory.CreateDirectory(PlatformUtils.AppDataPath);
         

@@ -247,11 +247,13 @@ public class App : Application
         // routine state changes (case open/close, on-head, noise-control switches); re-pushing the
         // EQ on every one caused an audible mid-session re-application. The firmware drops the
         // custom table on power-cycle, so a single re-push per connect is enough.
+#if !AurisFoundation
         if (!_customEqReapplied)
         {
             _customEqReapplied = true;
             _ = ReapplyCustomEqualizerAsync();
         }
+#endif
     }
 
     // The firmware drops the custom EQ band table on every noise-control switch (ANC/Ambient/Off),
@@ -262,8 +264,10 @@ public class App : Application
     {
         // Table-drop on NC switch only observed on Buds4 Pro; don't override phone-side
         // EQ choices on other CustomEqualizer models where the table survives the switch.
+#if !AurisFoundation
         if (BluetoothImpl.Instance.CurrentModel == Models.Buds4Pro)
             _ = ReapplyCustomEqualizerAsync();
+#endif
     }
 
     // The custom EQ band table is not retained by the firmware across power cycles, so the values

@@ -57,7 +57,7 @@
                 </controls:SettingsSwitchItem>
             </controls:SettingsGroup>
 
-            <controls:SettingsGroup>
+            <controls:SettingsGroup IsEnabled="{Binding CanWriteIndividualAmbient}">
                 <Interaction.Behaviors>
                     <ext:RequiresFeatureBehavior Feature="AmbientCustomize" />
                 </Interaction.Behaviors>

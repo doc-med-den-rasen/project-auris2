@@ -23,6 +23,13 @@ public partial class SystemPage : BasePage<SystemPageViewModel>
     public SystemPage()
     {
         InitializeComponent();
+#if AurisFoundation
+        foreach (var name in new[] { "FactoryReset", "TraceCoreDump", "Firmware", "HiddenMode", "UsageReport" })
+        {
+            if (this.FindControl<Control>(name) is { } restricted)
+                restricted.IsEnabled = false;
+        }
+#endif
         AddHandler(FASettingsExpanderItem.ClickEvent, OnSettingsItemClicked);
     }
 

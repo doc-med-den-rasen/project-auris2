@@ -1,7 +1,9 @@
 using System;
 using System.Linq;
 using System.Net.Http;
+#if !AurisFoundation
 using System.Net.Http.Formatting;
+#endif
 using System.Net.NetworkInformation;
 using System.Threading.Tasks;
 using GalaxyBudsClient.Platform;
@@ -12,6 +14,13 @@ namespace GalaxyBudsClient.Model.Firmware;
 
 public class FirmwareRemoteClient
 {
+#if AurisFoundation
+    public Task<FirmwareRemoteBinary[]> SearchForFirmware(bool allowDowngrade = false)
+        => Task.FromException<FirmwareRemoteBinary[]>(new NotSupportedException("Firmware service is disabled in AURIS Foundation."));
+
+    public Task<byte[]> DownloadFirmware(FirmwareRemoteBinary target)
+        => Task.FromException<byte[]>(new NotSupportedException("Firmware service is disabled in AURIS Foundation."));
+#else
     private const string ApiBase = "https://fw.timschneeberger.me/v3";
     private const string ApiGetFirmware = ApiBase + "/firmware";
     private const string ApiDownloadFirmware = ApiBase + "/firmware/download";
@@ -104,4 +113,5 @@ public class FirmwareRemoteClient
             throw;
         }
     }
+#endif
 }

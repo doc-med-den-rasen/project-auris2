@@ -363,6 +363,10 @@ public sealed partial class BluetoothImpl : ReactiveObject, IDisposable
                 hook.OnMessageSend(ref msg);
             }
 
+#if AurisFoundation
+            if (!AurisFoundationCommandAllowed(msg))
+                return;
+#endif
             var raw = msg.Encode(false);
                 
             foreach(var hook in ScriptManager.Instance.RawStreamHooks)
@@ -378,6 +382,29 @@ public sealed partial class BluetoothImpl : ReactiveObject, IDisposable
         }
     }
 
+#if AurisFoundation
+    private bool AurisFoundationCommandAllowed(SppMessage msg)
+    {
+        if ((byte)msg.Id is >= 48 and <= 61 or >= 176 and <= 190)
+            return false;
+        if (msg.Id is MsgIds.RESET or MsgIds.RESET_BATTERY_SOC_CYCLE or MsgIds.HIDDEN_CMD_MODE
+            or MsgIds.HIDDEN_CMD_DATA or MsgIds.HIDDEN_FACTORYINFO_MODE1 or MsgIds.HIDDEN_FACTORYINFO_MODE2
+            or MsgIds.HIDDEN_FACTORYINFO_MODE3 or MsgIds.SET_DEBUG_MODE or MsgIds.UNK_DUMP_BONDED_DEVICES
+            or MsgIds.USAGE_REPORT)
+            return false;
+        if (CurrentModel != Models.Buds4Pro)
+            return true;
+        if (msg.Id == MsgIds.CUSTOMIZE_AMBIENT_SOUND)
+            return false;
+        if (msg.Id != MsgIds.AMBIENT_VOLUME)
+            return true;
+        return msg.Payload is [<= 4] && DeviceMessageCache.Instance.ExtendedStatusUpdate is
+            { TargetModel: Models.Buds4Pro, Revision: 4, AmbientCustomVolumeOn: false,
+              NoiseControlMode: NoiseControlModes.AmbientSound };
+    }
+
+    public Task SendAltAsync(SppAlternativeMessage msg) => Task.CompletedTask;
+#else
     public async Task SendAltAsync(SppAlternativeMessage msg)
     {
         if (!AlternativeModeEnabled)
@@ -396,6 +423,7 @@ public sealed partial class BluetoothImpl : ReactiveObject, IDisposable
         }
     }
         
+#endif
     public async Task SendResponseAsync(MsgIds id, params byte[]? payload)
     {
         await SendAsync(new SppMessage{Id = id, Payload = payload ?? [], Type = MsgTypes.Response});

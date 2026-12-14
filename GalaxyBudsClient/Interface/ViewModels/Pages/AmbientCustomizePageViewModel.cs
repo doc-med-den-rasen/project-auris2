@@ -11,6 +11,7 @@ using GalaxyBudsClient.Model.Config;
 using GalaxyBudsClient.Model.Constants;
 using GalaxyBudsClient.Model.Specifications;
 using GalaxyBudsClient.Platform;
+using ReactiveUI;
 
 namespace GalaxyBudsClient.Interface.ViewModels.Pages;
 
@@ -27,9 +28,23 @@ public partial class AmbientCustomizePageViewModel : SubPageViewModelBase
         UpdateVolumeSliders();
     }
 
+    public bool CanWriteIndividualAmbient
+    {
+        get
+        {
+#if AurisFoundation
+            return BluetoothImpl.Instance.CurrentModel != Models.Buds4Pro;
+#else
+            return true;
+#endif
+        }
+    }
+
     private void OnDeviceChanged(object? sender, Device? e)
     {
-        UpdateVolumeSliders();
+        using (SuppressChangeNotifications())
+            UpdateVolumeSliders();
+        this.RaisePropertyChanged(nameof(CanWriteIndividualAmbient));
     }
 
     private void UpdateVolumeSliders()
@@ -70,6 +85,8 @@ public partial class AmbientCustomizePageViewModel : SubPageViewModelBase
             case nameof(IsAmbientCustomizationEnabled) or nameof(AmbientSoundTone) or 
                 nameof(AmbientSoundVolumeLeft) or nameof(AmbientSoundVolumeRight):
 
+                if (!CanWriteIndividualAmbient)
+                    break;
                 await BluetoothImpl.Instance.SendAsync(new CustomizeAmbientEncoder
                 {
                     IsEnabled = IsAmbientCustomizationEnabled,

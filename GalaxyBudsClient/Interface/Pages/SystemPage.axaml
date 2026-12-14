@@ -29,7 +29,7 @@
                                              IsClickEnabled="True"
                                              Click="OnSelfTestClicked" />
 
-                <controls:SettingsSymbolItem Content="{ext:Translate {x:Static i18N:Keys.SystemFactoryReset}}"
+                <controls:SettingsSymbolItem Name="FactoryReset" Content="{ext:Translate {x:Static i18N:Keys.SystemFactoryReset}}"
                                              Description="{ext:Translate {x:Static i18N:Keys.SystemFactoryResetDesc}}"
                                              Symbol="ArrowReset"
                                              IsClickEnabled="True"
@@ -55,7 +55,7 @@
                     </Interaction.Behaviors>
                 </controls:SettingsSymbolItem>
 
-                <controls:SettingsSymbolItem Content="{ext:Translate {x:Static i18N:Keys.SystemTraceCoreDump}}"
+                <controls:SettingsSymbolItem Name="TraceCoreDump" Content="{ext:Translate {x:Static i18N:Keys.SystemTraceCoreDump}}"
                                              Description="{ext:Translate {x:Static i18N:Keys.SystemTraceCoreDumpDesc}}"
                                              Symbol="Bug"
                                              IsClickEnabled="True"

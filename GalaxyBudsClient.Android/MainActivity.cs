@@ -42,7 +42,11 @@ public class AndroidApp : AvaloniaAndroidApplication<App>
 }
 
 [Activity(
+#if AurisFoundation
+    Label = "AURIS Foundation",
+#else
     Label = "Galaxy Buds Manager",
+#endif
     Theme = "@style/MyTheme.NoActionBar",
     Icon = "@mipmap/ic_launcher",
     MainLauncher = true,

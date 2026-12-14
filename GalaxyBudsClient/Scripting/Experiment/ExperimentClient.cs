@@ -2,7 +2,9 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Net.Http;
+#if !Android
 using System.Net.Http.Formatting;
+#endif
 using System.Text;
 using System.Threading.Tasks;
 using System.Timers;
