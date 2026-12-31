@@ -425,4 +425,5 @@ Du kannst auch bei "Optionen &gt; Gerät entfernen" ein neues Paar registrieren.
     <!--Header-->
     <sys:String x:Key="window_minimize">Minimieren</sys:String>
     <sys:String x:Key="window_close">Schließen</sys:String>
+    <sys:String x:Key="auris_live_header">Live-Verstärkung</sys:String>
 </ResourceDictionary>

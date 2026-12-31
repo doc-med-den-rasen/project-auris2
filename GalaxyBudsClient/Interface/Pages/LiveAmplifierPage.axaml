@@ -1,0 +1,42 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:controls="clr-namespace:GalaxyBudsClient.Interface.Controls"
+             xmlns:pages="clr-namespace:GalaxyBudsClient.Interface.ViewModels.Pages"
+             x:Class="GalaxyBudsClient.Interface.Pages.LiveAmplifierPage"
+             x:DataType="pages:LiveAmplifierPageViewModel"
+             x:CompileBindings="True">
+
+    <ScrollViewer>
+        <StackPanel Spacing="8" Margin="{StaticResource AppPageMargin}">
+            <controls:SettingsGroup>
+                <controls:SettingsSwitchItem
+                    Content="Live-Verstärkung"
+                    Description="{Binding StatusText}"
+                    Symbol="Mic"
+                    IsChecked="{Binding IsRunning}" />
+                <controls:SettingsSliderItem
+                    Content="Verstärkung"
+                    Description="{Binding GainText}"
+                    Symbol="GaugeAdd"
+                    Minimum="0"
+                    Maximum="30"
+                    Value="{Binding GainDb}" />
+                <controls:SettingsSliderItem
+                    Content="Lautstärkegrenze"
+                    Description="{Binding CeilingText}"
+                    Symbol="Gauge"
+                    Minimum="-24"
+                    Maximum="-1"
+                    Value="{Binding CeilingDb}" />
+                <controls:SettingsSwitchItem
+                    Content="Hintergrund in Sprechpausen absenken"
+                    Description="Senkt gleichmäßiges Rauschen um bis zu 8 dB"
+                    Symbol="MicSparkle"
+                    IsChecked="{Binding ReduceBackground}" />
+            </controls:SettingsGroup>
+
+            <TextBlock TextWrapping="Wrap" Margin="4 8"
+                       Text="Das Handy ist das Mikrofon. Lege es nah an die sprechende Person und stelle die Buds auf Geräuschunterdrückung (ANC). Beginne mit niedriger Medienlautstärke. Bei Pfeifen, Schmerz oder Ohrgeräuschen sofort ausschalten. Es wird nichts aufgezeichnet oder gesendet. Kein Medizinprodukt." />
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>

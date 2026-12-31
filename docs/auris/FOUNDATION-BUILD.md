@@ -1,6 +1,6 @@
 # AURIS Foundation · Android-Build
 
-Die Foundation nutzt die vorhandene Avalonia-Oberfläche und den Samsung-Adapter. Die eigene Paket-ID ist `org.projectauris.foundation`, Versionsname `0.4.5`, Code `3`. Die Master-Referenz behält die Upstream-IDs.
+Die Foundation nutzt die vorhandene Avalonia-Oberfläche und den Samsung-Adapter. Die eigene Paket-ID ist `org.projectauris.foundation`, Versionsname `0.5.0`, Code `4`. Die Master-Referenz behält die Upstream-IDs.
 
 Am Commit im Handover ausführen, nach [Einrichtung der Toolchain](REFERENCE-BUILD.md). Der explizite Schalter `AurisFoundation=true` wählt separate Identität, restriktive Gerätepfade, eigenes Launcher-Symbol und editionsbewusste Guards im gemeinsamen Projekt. Der Build bleibt Debug für Forschung und Hardwareabnahme.
 

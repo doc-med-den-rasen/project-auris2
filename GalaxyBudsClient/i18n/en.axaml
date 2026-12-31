@@ -796,4 +796,5 @@ The name change may not be detected by devices (including this one) until you un
     <sys:String x:Key="spatial_open_audio_midi">Open Audio MIDI Setup</sys:String>
     <sys:String x:Key="spatial_open_sound_pref">Open Sound Settings</sys:String>
     <sys:String x:Key="spatial_windows_info">On Windows, system audio is captured natively via WASAPI Loopback without needing any third-party virtual drivers. Head tracking can also be broadcast to PC games via OpenTrack (port 4242) or VRChat via OSC (port 9000).</sys:String>
+    <sys:String x:Key="auris_live_header">Live amplification</sys:String>
 </ResourceDictionary>
