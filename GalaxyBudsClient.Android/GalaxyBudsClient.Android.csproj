@@ -18,8 +18,8 @@
 
   <PropertyGroup Condition="'$(AurisFoundation)' == 'true'">
     <ApplicationId>org.projectauris.foundation</ApplicationId>
-    <ApplicationDisplayVersion>0.4.4</ApplicationDisplayVersion>
-    <ApplicationVersion>2</ApplicationVersion>
+    <ApplicationDisplayVersion>0.4.5</ApplicationDisplayVersion>
+    <ApplicationVersion>3</ApplicationVersion>
     <AndroidManifest>Properties/AurisFoundationManifest.xml</AndroidManifest>
     <DefineConstants>$(DefineConstants);AurisFoundation</DefineConstants>
   </PropertyGroup>

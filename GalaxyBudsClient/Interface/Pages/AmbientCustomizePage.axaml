@@ -57,7 +57,7 @@
                 </controls:SettingsSwitchItem>
             </controls:SettingsGroup>
 
-            <controls:SettingsGroup IsEnabled="{Binding CanWriteIndividualAmbient}">
+            <controls:SettingsGroup>
                 <Interaction.Behaviors>
                     <ext:RequiresFeatureBehavior Feature="AmbientCustomize" />
                 </Interaction.Behaviors>
@@ -107,6 +107,30 @@
                     </Interaction.Behaviors>
                 </controls:SettingsSliderItem>
 
+            </controls:SettingsGroup>
+
+            <controls:SettingsGroup IsVisible="{Binding IsAurisBuds4Pro}">
+                <controls:SettingsSwitchItem
+                    Content="Stimmen von vorne verstärken"
+                    Description="Wirkt nur bei eingeschalteter Individualisierung"
+                    Symbol="PersonVoice"
+                    IsEnabled="{Binding IsAmbientCustomizationEnabled}"
+                    IsChecked="{Binding IsAurisVoiceBoostEnabled}" />
+                <controls:SettingsSwitchItem
+                    Content="Extra laut (experimentell)"
+                    Description="Schaltet links und rechts die Stufen +1 und +2 frei, wenn die Buds es bestätigen"
+                    Symbol="GaugeAdd"
+                    IsChecked="{Binding IsAurisExtraLoudEnabled}" />
+                <controls:SettingsSymbolItem
+                    Content="Ausgangswerte wiederherstellen"
+                    Description="{Binding AurisOriginalText}"
+                    Symbol="ArrowReset"
+                    IsClickEnabled="True"
+                    Click="OnRestoreAurisProfileClicked" />
+                <controls:SettingsSymbolItem
+                    Content="Rückmeldung der Buds"
+                    Description="{Binding AurisStateText}"
+                    Symbol="Info" />
             </controls:SettingsGroup>
 
         </StackPanel>

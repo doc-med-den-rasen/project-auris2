@@ -160,6 +160,9 @@ public class App : Application
         SppMessageReceiver.Instance.NoiseControlUpdateResponse += OnNoiseControlUpdate;
 
         DeviceMessageCache.Init();
+#if AurisFoundation
+        GalaxyBudsClient.Model.Auris.AmbientState.Init();
+#endif
         
         if (Loc.IsTranslatorModeEnabled)
         {
