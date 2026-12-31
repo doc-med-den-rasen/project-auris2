@@ -43,7 +43,8 @@
                     <ext:RequiresFeatureBehavior Feature="SmartThingsFind" />
                 </Interaction.Behaviors>
                 
-                <controls:SettingsSymbolItem Content="{ext:Translate {x:Static i18N:Keys.FmgSmartThingsFindManage}}"
+                <controls:SettingsSymbolItem Name="SmartThingsFindData"
+                                             Content="{ext:Translate {x:Static i18N:Keys.FmgSmartThingsFindManage}}"
                                              Description="{ext:Translate {x:Static i18N:Keys.FmgSmartThingsFindManageDesc}}"
                                              Symbol="Tag"
                                              ActionSymbol="ChevronRight"

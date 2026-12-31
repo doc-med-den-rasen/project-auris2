@@ -37,8 +37,12 @@ public partial class SystemPage : BasePage<SystemPageViewModel>
     {
         if (e.Source is not FASettingsExpanderItem item)
             return;
-        
-        
+
+#if AurisFoundation
+        // Safety lock, independent of the item's IsEnabled state (firmware, usage report, hidden mode).
+        if (_restrictedItems.Contains(item.Name))
+            return;
+#endif
         if (!_restrictedItems.Contains(item.Name) ||
             await Utils.Interface.Dialogs.RequireFullVersion())
         {

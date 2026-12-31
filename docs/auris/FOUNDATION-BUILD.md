@@ -1,6 +1,6 @@
 # AURIS Foundation · Android-Build
 
-Die Foundation nutzt die vorhandene Avalonia-Oberfläche und den Samsung-Adapter. Die eigene Paket-ID ist `org.projectauris.foundation`, Versionsname `0.4.3`, Code `1`. Die Master-Referenz behält die Upstream-IDs.
+Die Foundation nutzt die vorhandene Avalonia-Oberfläche und den Samsung-Adapter. Die eigene Paket-ID ist `org.projectauris.foundation`, Versionsname `0.4.4`, Code `2`. Die Master-Referenz behält die Upstream-IDs.
 
 Am Commit im Handover ausführen, nach [Einrichtung der Toolchain](REFERENCE-BUILD.md). Der explizite Schalter `AurisFoundation=true` wählt separate Identität, restriktive Gerätepfade, eigenes Launcher-Symbol und editionsbewusste Guards im gemeinsamen Projekt. Der Build bleibt Debug für Forschung und Hardwareabnahme.
 
@@ -27,6 +27,6 @@ sha256sum app.apk
 
 ## Geräteprofil und optionale Komponenten
 
-Die CLI verwendet denselben offenen Quellstand wie der Referenzbuild. Die Foundation deaktiviert die automatische EQ-Reapplikation, behält explizit ausgelöste native EQ-Controls und blockiert individuelle R640-Bündelschreibvorgänge. Firmwaretransfer, Reset, Dump und verdeckte Testkommandos sind im Sendeweg gesperrt. Das Android-Manifest verzichtet auf die Internet-Berechtigung, die Startup-Konfiguration auf externe Crashübermittlung. Auf Android bleiben vorhandene Editionsprüfungen aktiviert; geschützte Funktionen werden durch den Fork nicht freigeschaltet. Der Launcher nutzt eine eigene Vektorgrafik, die Herkunft des Projekts bleibt in den Einstellungen sichtbar.
+Die CLI verwendet denselben offenen Quellstand wie der Referenzbuild. Die Foundation deaktiviert die automatische EQ-Reapplikation, behält explizit ausgelöste native EQ-Controls und blockiert individuelle R640-Bündelschreibvorgänge. Firmwaretransfer, Reset, Dump und verdeckte Testkommandos sind im Sendeweg gesperrt. Das Android-Manifest verzichtet auf die Internet-Berechtigung, die Startup-Konfiguration auf externe Crashübermittlung. Seit 0.4.4 zeigt die Foundation keinen Hinweis auf die kostenpflichtige Play-Version mehr (`RequestFullVersion` ist nicht gesetzt). Selbsttest, Sensortest und weitere Geräte sind damit nutzbar. Gesperrt bleiben Werksreset, Firmware, Speicherabbild, Nutzungsbericht, versteckter Modus, Umbenennen (braucht den gesperrten alternativen Kanal) und SmartThings-Find-Schlüsseldaten. Der Launcher nutzt eine eigene Vektorgrafik, die Herkunft des Projekts bleibt in den Einstellungen sichtbar.
 
 Die optionale Avalonia-DevTools-Anbindung und der ausschließlich für externe Backend-Pfade benötigte WebApi-Client sind für die Foundation ausgeschlossen. Json.NET bleibt für bereits vorhandene gemeinsame Funktionen erhalten. Der geprüfte Desktop-Quellstand und das GPL-Lizenzdokument liegen im Git-Tree. Paketlizenzen und Notices zur konkreten Binärdatei liegen im privaten Handover.

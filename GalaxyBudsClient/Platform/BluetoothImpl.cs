@@ -390,7 +390,7 @@ public sealed partial class BluetoothImpl : ReactiveObject, IDisposable
         if (msg.Id is MsgIds.RESET or MsgIds.RESET_BATTERY_SOC_CYCLE or MsgIds.HIDDEN_CMD_MODE
             or MsgIds.HIDDEN_CMD_DATA or MsgIds.HIDDEN_FACTORYINFO_MODE1 or MsgIds.HIDDEN_FACTORYINFO_MODE2
             or MsgIds.HIDDEN_FACTORYINFO_MODE3 or MsgIds.SET_DEBUG_MODE or MsgIds.UNK_DUMP_BONDED_DEVICES
-            or MsgIds.USAGE_REPORT)
+            or MsgIds.USAGE_REPORT or MsgIds.SET_FMM_CONFIG)
             return false;
         if (CurrentModel != Models.Buds4Pro)
             return true;
