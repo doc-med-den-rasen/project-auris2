@@ -35,9 +35,6 @@ public partial class MainView : UserControl
         new WelcomePageViewModel(),
         new HomePageViewModel(),
         new NoiseControlPageViewModel(),
-#if AurisFoundation
-        new LiveAmplifierPageViewModel(),
-#endif
         new EqualizerPageViewModel(),
         new SpatialAudioPageViewModel(),
         new FindMyBudsPageViewModel(),

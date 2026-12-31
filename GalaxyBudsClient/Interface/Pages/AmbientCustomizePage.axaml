@@ -116,11 +116,6 @@
                     Symbol="PersonVoice"
                     IsEnabled="{Binding IsAmbientCustomizationEnabled}"
                     IsChecked="{Binding IsAurisVoiceBoostEnabled}" />
-                <controls:SettingsSwitchItem
-                    Content="Extra laut (experimentell)"
-                    Description="Schaltet links und rechts die Stufen +1 und +2 frei, wenn die Buds es bestätigen"
-                    Symbol="GaugeAdd"
-                    IsChecked="{Binding IsAurisExtraLoudEnabled}" />
                 <controls:SettingsSymbolItem
                     Content="Ausgangswerte wiederherstellen"
                     Description="{Binding AurisOriginalText}"

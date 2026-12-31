@@ -1,6 +1,5 @@
 using System;
 using System.Threading.Tasks;
-using GalaxyBudsClient.Interface.Dialogs;
 using GalaxyBudsClient.Message;
 using GalaxyBudsClient.Model.Auris;
 using GalaxyBudsClient.Model.Constants;
@@ -14,7 +13,6 @@ namespace GalaxyBudsClient.Interface.ViewModels.Pages;
 public partial class AmbientCustomizePageViewModel
 {
     [Reactive] private bool _isAurisVoiceBoostEnabled;
-    [Reactive] private bool _isAurisExtraLoudEnabled;
 
     private bool _applyingAurisState;
 
@@ -52,13 +50,12 @@ public partial class AmbientCustomizePageViewModel
         {
             _applyingAurisState = true;
             // Raise the slider limit first, otherwise the slider would clamp the reported value.
-            MaximumLeftRightAmbientSoundVolume = p.VolumeMaximum;
+            MaximumLeftRightAmbientSoundVolume = AmbientProfile.ExtraHighMaximum;
             AmbientSoundVolumeLeft = p.Left;
             AmbientSoundVolumeRight = p.Right;
             AmbientSoundTone = p.Tone;
             IsAurisVoiceBoostEnabled = p.VoiceBoost;
             IsAmbientCustomizationEnabled = p.Enabled;
-            IsAurisExtraLoudEnabled = p.ExtraHigh;
             _applyingAurisState = false;
         }
 
@@ -78,50 +75,47 @@ public partial class AmbientCustomizePageViewModel
                 or nameof(AmbientSoundVolumeLeft) or nameof(AmbientSoundVolumeRight):
                 if (AmbientState.Instance.Current is { } current)
                 {
-                    await SendProfileAsync(current with
+                    // Captured first: the earbuds' reply resets the sliders to the old values.
+                    var wanted = current with
                     {
                         Enabled = IsAmbientCustomizationEnabled,
                         Left = (byte)AmbientSoundVolumeLeft,
                         Right = (byte)AmbientSoundVolumeRight,
                         Tone = (byte)AmbientSoundTone,
                         VoiceBoost = IsAurisVoiceBoostEnabled
-                    });
-                }
-                return true;
-            case nameof(IsAurisExtraLoudEnabled):
-                if (IsAurisExtraLoudEnabled && !await ConfirmExtraLoudAsync())
-                {
-                    ApplyAurisState();
-                    return true;
-                }
-                if (!IsAurisExtraLoudEnabled && AmbientState.Instance.Current is { } loud)
-                {
-                    // Leave the extra steps before switching them off.
-                    await SendProfileAsync(loud with
+                    };
+                    if (Math.Max(wanted.Left, wanted.Right) > current.VolumeMaximum)
                     {
-                        Left = Math.Min(loud.Left, AmbientProfile.NormalMaximum),
-                        Right = Math.Min(loud.Right, AmbientProfile.NormalMaximum)
-                    });
+                        if (!await EnableExtraStepsAsync())
+                        {
+                            ApplyAurisState();
+                            return true;
+                        }
+                        wanted = wanted with { ExtraHigh = true };
+                    }
+                    await SendProfileAsync(wanted);
                 }
-                await BluetoothImpl.Instance.SendRequestAsync(MsgIds.EXTRA_HIGH_AMBIENT, IsAurisExtraLoudEnabled);
                 return true;
             default:
                 return false;
         }
     }
 
+    /// <summary>The two highest steps need a flag that the earbuds must confirm first.</summary>
+    private static async Task<bool> EnableExtraStepsAsync()
+    {
+        await BluetoothImpl.Instance.SendRequestAsync(MsgIds.EXTRA_HIGH_AMBIENT, true);
+        for (var i = 0; i < 20; i++)
+        {
+            await Task.Delay(50);
+            if (AmbientState.Instance.Current is { ExtraHigh: true })
+                return true;
+        }
+        return false;
+    }
+
     private static Task SendProfileAsync(AmbientProfile profile) =>
         BluetoothImpl.Instance.SendRequestAsync(MsgIds.CUSTOMIZE_AMBIENT_SOUND, profile.ToPayload());
-
-    private static Task<bool> ConfirmExtraLoudAsync() => new QuestionBox
-    {
-        Title = "Extra laut einschalten?",
-        Description = "Diese Funktion ist an den Buds4 Pro nicht bestätigt. Es kann plötzlich lauter werden oder pfeifen, " +
-                      "und dauerhaft hohe Lautstärke kann das Gehör schädigen.\n\n" +
-                      "Nimm die Buds vorher aus den Ohren. Stelle links und rechts auf die niedrigste Stufe und erhöhe " +
-                      "danach langsam.",
-        ButtonText = "Buds sind abgesetzt, einschalten"
-    }.ShowAsync();
 
     public async Task RestoreAurisProfileAsync()
     {

@@ -82,6 +82,10 @@ public class MainActivity : AvaloniaMainActivity
     {
         base.OnCreate(savedInstanceState);
         _current = this;
+#if AurisFoundation
+        if (!LiveAmplifierService.InForeground)
+            LiveAmplifierBackend.RestoreMediaVolume(this);
+#endif
         
         if (Build.VERSION.SdkInt >= BuildVersionCodes.S) {
 #pragma warning disable CA1416

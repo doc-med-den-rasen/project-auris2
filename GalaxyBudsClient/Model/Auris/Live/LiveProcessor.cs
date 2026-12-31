@@ -4,35 +4,38 @@ using System.Threading;
 namespace GalaxyBudsClient.Model.Auris.Live;
 
 /// <summary>
-/// Speech amplifier for mono 48 kHz float audio. High pass, speech emphasis, gentle reduction of
-/// steady background in pauses, amplification with compression, and a look-ahead peak limiter.
-/// The output never exceeds <see cref="CeilingDb"/>. Does not allocate while processing.
+/// Speech amplifier for mono 48 kHz float audio. High pass, speech emphasis, and an automatic gain
+/// that brings speech to the level chosen by <see cref="Loudness"/>, whatever the distance to the
+/// microphone. A look-ahead limiter prevents clipping at digital full scale, the only level limit here.
+/// Does not allocate while processing.
 /// </summary>
 public sealed class LiveProcessor
 {
     public const int SampleRate = 48000;
     public const int LookAhead = 96; // 2 ms
-    public const int MaximumGainDb = 30;
-    public const int MaximumCeilingDb = -1;
-    public const int MinimumCeilingDb = -24;
+    public const float MaximumGainDb = 60;
+    public const float MinimumGainDb = -20; // lets the lower slider range work for close voices too
+    public const float QuietestSpeechDb = -38;
+    public const float LoudestSpeechDb = -8;
 
-    private const float MaximumPauseReductionDb = 8;
-    private const float CompressorHeadroomDb = 12;
-    private const float CompressorSlope = 1 - 1 / 3f;
+    private const float Ceiling = 0.966f; // -0.3 dBFS, below full scale so that the converter does not clip
+    private const float PauseReductionDb = 10;
+    private const float CompressorHeadroomDb = 4;
+    private const float CompressorSlope = 0.75f; // 4:1
+    private const float GainRiseDb = 0.02f; // per ms, 20 dB per second
     private const int ControlInterval = 48; // 1 ms
 
-    private volatile float _gainDb;
-    private volatile float _ceilingDb = -6;
-    private volatile bool _reduceBackground = true;
+    private volatile float _loudness;
     private volatile bool _muted;
     private volatile float _inputDb = -90, _outputDb = -90;
 
     private Biquad _highPass = Biquad.HighPass(120, 0.707);
     private Biquad _presence = Biquad.Peak(3000, 0.8, 4);
 
-    private float _envelope, _floorDb = -50, _target, _gain, _master;
+    private float _envelope, _floorDb = -60, _speechDb = -45, _slowGainDb, _target, _gain, _master;
     private double _energy;
     private int _controlCount;
+    private int _warmUp = 100; // ms
 
     // Limiter: delayed audio, sliding minimum of the needed gain, then a moving average.
     private readonly float[] _delay = new float[LookAhead];
@@ -46,21 +49,14 @@ public sealed class LiveProcessor
 
     public LiveProcessor() => Array.Fill(_smooth, 1f);
 
-    /// <summary>Amplification of quiet sound in dB.</summary>
-    public float GainDb
+    /// <summary>0 to 1. Every step raises the speech level by the same amount.</summary>
+    public float Loudness
     {
-        get => _gainDb;
-        set => _gainDb = Math.Clamp(float.IsFinite(value) ? value : 0, 0, MaximumGainDb);
+        get => _loudness;
+        set => _loudness = Math.Clamp(float.IsFinite(value) ? value : 0, 0, 1);
     }
 
-    /// <summary>Upper limit of every output sample in dBFS.</summary>
-    public float CeilingDb
-    {
-        get => _ceilingDb;
-        set => _ceilingDb = Math.Clamp(float.IsFinite(value) ? value : MinimumCeilingDb, MinimumCeilingDb, MaximumCeilingDb);
-    }
-
-    public bool ReduceBackground { get => _reduceBackground; set => _reduceBackground = value; }
+    private float SpeechTargetDb => QuietestSpeechDb + (LoudestSpeechDb - QuietestSpeechDb) * _loudness;
 
     /// <summary>Muted output fades back in over one second after unmuting.</summary>
     public bool Muted { get => _muted; set => _muted = value; }
@@ -73,7 +69,6 @@ public sealed class LiveProcessor
         if (output.Length < input.Length)
             throw new ArgumentException("Output is shorter than input", nameof(output));
 
-        var ceiling = FromDb(_ceilingDb);
         double inSum = 0, outSum = 0;
 
         for (var i = 0; i < input.Length; i++)
@@ -93,7 +88,7 @@ public sealed class LiveProcessor
             _gain += (_target - _gain) * 0.01f;
             _master = _muted ? 0 : Math.Min(1, _master + 1f / SampleRate);
 
-            var z = Math.Clamp(Limit(y * _gain * _master, ceiling), -ceiling, ceiling);
+            var z = Math.Clamp(Limit(y * _gain * _master), -Ceiling, Ceiling);
             if (_muted)
                 z = 0;
             output[i] = z;
@@ -108,25 +103,42 @@ public sealed class LiveProcessor
 
     private void UpdateGain(float power)
     {
-        _envelope += (power - _envelope) * (power > _envelope ? 0.2f : 0.007f);
+        _envelope += (power - _envelope) * (power > _envelope ? 0.2f : 0.02f);
         var level = ToDb(Math.Sqrt(_envelope));
 
-        // Follows pauses within a fraction of a second and rises slowly, so speech does not count as background.
+        // Start from the actual room instead of a guess.
+        if (_warmUp > 0)
+        {
+            _warmUp--;
+            _floorDb = level;
+        }
+
+        // Falls quickly in pauses and rises slowly, so speech does not count as background.
         _floorDb = level < _floorDb ? _floorDb + (level - _floorDb) * 0.02f : Math.Min(_floorDb + 0.002f, -25);
 
-        var gain = _gainDb;
-        var over = level + gain - (_ceilingDb - CompressorHeadroomDb);
+        // Speech level is only measured while somebody speaks, so pauses do not raise the gain.
+        var aboveFloor = level - _floorDb;
+        if (aboveFloor > 8 && level > -75)
+            _speechDb += (level - _speechDb) * (level > _speechDb ? 0.008f : 0.0008f);
+
+        var target = SpeechTargetDb;
+        var wanted = Math.Clamp(target - _speechDb, MinimumGainDb, MaximumGainDb);
+        _slowGainDb = wanted < _slowGainDb
+            ? _slowGainDb + (wanted - _slowGainDb) * 0.02f
+            : Math.Min(wanted, _slowGainDb + GainRiseDb);
+
+        var gain = _slowGainDb;
+        var over = level + gain - (target + CompressorHeadroomDb);
         if (over > 0)
             gain -= over * CompressorSlope;
-        if (_reduceBackground)
-            gain -= MaximumPauseReductionDb * (1 - Math.Clamp((level - _floorDb - 3) / 9, 0, 1));
+        gain -= PauseReductionDb * (1 - Math.Clamp((aboveFloor - 3) / 9, 0, 1));
         _target = FromDb(gain);
     }
 
-    private float Limit(float x, float ceiling)
+    private float Limit(float x)
     {
         var magnitude = Math.Abs(x);
-        var need = magnitude > ceiling ? ceiling / magnitude : 1f;
+        var need = magnitude > Ceiling ? Ceiling / magnitude : 1f;
 
         while (_count > 0 && _dequeValue[(_head + _count - 1) % _dequeValue.Length] >= need)
             _count--;

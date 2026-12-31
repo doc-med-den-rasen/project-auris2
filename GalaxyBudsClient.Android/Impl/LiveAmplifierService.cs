@@ -14,6 +14,7 @@ using Serilog;
 using Process = Android.OS.Process;
 using Thread = System.Threading.Thread;
 using ThreadPriority = Android.OS.ThreadPriority;
+using Stream = Android.Media.Stream;
 
 namespace GalaxyBudsClient.Android.Impl;
 
@@ -46,6 +47,58 @@ public class LiveAmplifierBackend(Context context) : ILiveAmplifierBackend
         }
     }
 
+    public (int Actual, int Maximum) GetMediaVolume() =>
+        context.GetSystemService(Context.AudioService) is AudioManager audio
+            ? (audio.GetStreamVolume(Stream.Music), audio.GetStreamMaxVolume(Stream.Music))
+            : (0, 0);
+
+    public (int Actual, int Maximum) SetMediaVolume(float fraction)
+    {
+        if (context.GetSystemService(Context.AudioService) is not AudioManager audio ||
+            LiveAmplifierService.FindOutput(audio) == null)
+            return (0, 0);
+
+        var preferences = Preferences(context);
+        if (preferences.GetInt(FormerVolumeKey, -1) < 0)
+            preferences.Edit()!.PutInt(FormerVolumeKey, audio.GetStreamVolume(Stream.Music))!.Apply();
+
+        var maximum = audio.GetStreamMaxVolume(Stream.Music);
+        var wanted = Math.Clamp((int)Math.Round(maximum * fraction), 1, maximum);
+        try
+        {
+            // ShowUi lets Android display its own volume warning, which only the user can confirm.
+            var flags = wanted > audio.GetStreamVolume(Stream.Music) ? VolumeNotificationFlags.ShowUi : 0;
+            if (wanted != audio.GetStreamVolume(Stream.Music))
+                audio.SetStreamVolume(Stream.Music, wanted, flags);
+        }
+        catch (Java.Lang.SecurityException ex)
+        {
+            Log.Warning(ex, "LiveAmplifier: volume change refused");
+        }
+        return GetMediaVolume();
+    }
+
+    private const string FormerVolumeKey = "former_media_volume";
+
+    private static ISharedPreferences Preferences(Context context) =>
+        context.GetSharedPreferences("auris_live", FileCreationMode.Private)!;
+
+    /// <summary>
+    /// Media volume is stored per output, so it can only be restored while headphones are connected.
+    /// Otherwise it stays pending until the next start.
+    /// </summary>
+    public static void RestoreMediaVolume(Context context)
+    {
+        var preferences = Preferences(context);
+        var former = preferences.GetInt(FormerVolumeKey, -1);
+        if (former < 0 || context.GetSystemService(Context.AudioService) is not AudioManager audio ||
+            LiveAmplifierService.FindOutput(audio) == null)
+            return;
+        if (former < audio.GetStreamVolume(Stream.Music))
+            audio.SetStreamVolume(Stream.Music, former, 0);
+        preferences.Edit()!.Remove(FormerVolumeKey)!.Apply();
+    }
+
     public void Stop()
     {
         // Stopping a service before it reached the foreground would crash the app; it checks the flag itself.
@@ -69,6 +122,7 @@ public class LiveAmplifierService : Service
 
     private readonly CancellationTokenSource _cancel = new();
     private Thread? _thread;
+    private LiveProcessor? _processor;
     private AudioManager? _audio;
     private AudioFocusRequestClass? _focus;
     private NoisyReceiver? _noisy;
@@ -79,6 +133,7 @@ public class LiveAmplifierService : Service
 
     public override StartCommandResult OnStartCommand(Intent? intent, StartCommandFlags flags, int startId)
     {
+        _processor ??= Processor;
         if (!OperatingSystem.IsAndroidVersionAtLeast(30))
         {
             StopSelf();
@@ -97,7 +152,7 @@ public class LiveAmplifierService : Service
             return StartCommandResult.NotSticky;
         }
 
-        if (intent?.Action == StopAction || StopRequested || Processor == null)
+        if (intent?.Action == StopAction || StopRequested || _processor == null)
         {
             End(null);
             return StartCommandResult.NotSticky;
@@ -120,7 +175,7 @@ public class LiveAmplifierService : Service
         _noisy = new NoisyReceiver(this);
         RegisterReceiver(_noisy, new IntentFilter(AudioManager.ActionAudioBecomingNoisy));
 
-        _thread = new Thread(() => Run(Processor)) { IsBackground = true, Name = "AurisLive" };
+        _thread = new Thread(() => Run(_processor)) { IsBackground = true, Name = "AurisLive" };
         _thread.Start();
         return StartCommandResult.NotSticky;
     }
@@ -135,9 +190,13 @@ public class LiveAmplifierService : Service
         if (_focus != null && OperatingSystem.IsAndroidVersionAtLeast(26))
             _audio?.AbandonAudioFocusRequest(_focus);
         if (Interlocked.Exchange(ref _reported, 1) == 0)
-            LiveAmplifier.ReportStopped(_stopReason);
+            LiveAmplifier.ReportStopped(_processor, _stopReason);
+        if (ReferenceEquals(_processor, Processor)) // no newer run that already set the volume
+            LiveAmplifierBackend.RestoreMediaVolume(this);
         base.OnDestroy();
     }
+
+    public override void OnTaskRemoved(Intent? rootIntent) => End(null);
 
     private void End(string? reason)
     {
