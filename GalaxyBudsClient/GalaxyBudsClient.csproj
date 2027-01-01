@@ -103,7 +103,7 @@
     
     <!-- Dependencies -->
     <PropertyGroup Condition="'$(AurisFoundation)' == 'true'">
-        <DefineConstants>$(DefineConstants);AurisFoundation;RequestFullVersion</DefineConstants>
+        <DefineConstants>$(DefineConstants);AurisFoundation</DefineConstants>
     </PropertyGroup>
 
     <ItemGroup Condition="'$(AurisFoundation)' == 'true'">

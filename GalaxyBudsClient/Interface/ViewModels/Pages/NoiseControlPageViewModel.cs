@@ -18,6 +18,10 @@ public partial class NoiseControlPageViewModel : MainPageViewModelBase
 {
     public override Control CreateView() => new NoiseControlPage { DataContext = this };
     private int _suppressorCounter;
+
+    /// <summary>AURIS loudness control. Null in other editions and on platforms without support.</summary>
+    public LiveAmplifierViewModel? Live { get; } = LiveAmplifierViewModel.Create();
+    public bool HasLive => Live != null;
     
     public NoiseControlPageViewModel()
     {

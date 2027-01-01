@@ -26,25 +26,19 @@ public partial class AmbientCustomizePageViewModel : SubPageViewModelBase
         
         PropertyChanged += OnPropertyChanged;
         UpdateVolumeSliders();
-    }
-
-    public bool CanWriteIndividualAmbient
-    {
-        get
-        {
 #if AurisFoundation
-            return BluetoothImpl.Instance.CurrentModel != Models.Buds4Pro;
-#else
-            return true;
+        Model.Auris.AmbientState.Instance.Changed += (_, _) => ApplyAurisState();
+        ApplyAurisState();
 #endif
-        }
     }
 
     private void OnDeviceChanged(object? sender, Device? e)
     {
         using (SuppressChangeNotifications())
             UpdateVolumeSliders();
-        this.RaisePropertyChanged(nameof(CanWriteIndividualAmbient));
+#if AurisFoundation
+        ApplyAurisState();
+#endif
     }
 
     private void UpdateVolumeSliders()
@@ -66,6 +60,10 @@ public partial class AmbientCustomizePageViewModel : SubPageViewModelBase
     
     private async void OnPropertyChanged(object? sender, PropertyChangedEventArgs args)
     {
+#if AurisFoundation
+        if (IsAurisBuds4Pro && await HandleAurisChangeAsync(args.PropertyName))
+            return;
+#endif
         switch (args.PropertyName)
         {
             case nameof(AmbientSoundVolume):
@@ -85,8 +83,6 @@ public partial class AmbientCustomizePageViewModel : SubPageViewModelBase
             case nameof(IsAmbientCustomizationEnabled) or nameof(AmbientSoundTone) or 
                 nameof(AmbientSoundVolumeLeft) or nameof(AmbientSoundVolumeRight):
 
-                if (!CanWriteIndividualAmbient)
-                    break;
                 await BluetoothImpl.Instance.SendAsync(new CustomizeAmbientEncoder
                 {
                     IsEnabled = IsAmbientCustomizationEnabled,
@@ -100,6 +96,16 @@ public partial class AmbientCustomizePageViewModel : SubPageViewModelBase
     
     private void OnExtendedStatusUpdate(object? sender, ExtendedStatusUpdateDecoder e)
     {    
+#if AurisFoundation
+        // Buds4 Pro values arrive through ApplyAurisState
+        if (e.TargetModel == Models.Buds4Pro)
+        {
+            _applyingAurisState = true;
+            AmbientSoundVolume = e.AmbientSoundVolume;
+            _applyingAurisState = false;
+            return;
+        }
+#endif
         using var suppressor = SuppressChangeNotifications();
         
         AmbientSoundVolume = e.AmbientSoundVolume;

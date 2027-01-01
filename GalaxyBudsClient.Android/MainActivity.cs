@@ -1,4 +1,5 @@
 ﻿using System;
+using System.Threading.Tasks;
 using Android;
 using Android.App;
 using Android.Content.PM;
@@ -33,6 +34,9 @@ public class AndroidApp : AvaloniaAndroidApplication<App>
     {
         Program.Startup(false, new LogcatSink("GbClient"));
         PlatformImpl.InjectExternalBackend(new AndroidPlatformImplCreator(this));
+#if AurisFoundation
+        GalaxyBudsClient.Model.Auris.Live.LiveAmplifier.Backend = new LiveAmplifierBackend(this);
+#endif
 
         return base.CustomizeAppBuilder(builder)
             .WithInterFont()
@@ -54,10 +58,34 @@ public class AndroidApp : AvaloniaAndroidApplication<App>
 public class MainActivity : AvaloniaMainActivity
 {
     private const int RequestBluetoothPermission = 1;
+    private const int RequestMicrophonePermission = 2;
+
+    private static MainActivity? _current;
+    private static TaskCompletionSource<bool>? _microphoneResult;
+
+    /// <summary>Asks for the microphone, and for notifications so that the off switch is visible.</summary>
+    public static Task<bool> RequestMicrophoneAsync()
+    {
+        if (_current is not { } activity)
+            return Task.FromResult(false);
+
+        _microphoneResult?.TrySetResult(false);
+        _microphoneResult = new TaskCompletionSource<bool>();
+        string[] permissions = OperatingSystem.IsAndroidVersionAtLeast(33)
+            ? [Manifest.Permission.RecordAudio, Manifest.Permission.PostNotifications]
+            : [Manifest.Permission.RecordAudio];
+        ActivityCompat.RequestPermissions(activity, permissions, RequestMicrophonePermission);
+        return _microphoneResult.Task;
+    }
 
     protected override void OnCreate(Bundle? savedInstanceState)
     {
         base.OnCreate(savedInstanceState);
+        _current = this;
+#if AurisFoundation
+        if (!LiveAmplifierService.InForeground)
+            LiveAmplifierBackend.RestoreMediaVolume(this);
+#endif
         
         if (Build.VERSION.SdkInt >= BuildVersionCodes.S) {
 #pragma warning disable CA1416
@@ -84,6 +112,10 @@ public class MainActivity : AvaloniaMainActivity
                     .Show();
             }
         } 
+        else if (requestCode == RequestMicrophonePermission)
+        {
+            _microphoneResult?.TrySetResult(grantResults.Length > 0 && grantResults[0] == Permission.Granted);
+        }
         else 
         {
             base.OnRequestPermissionsResult(requestCode, permissions, grantResults);

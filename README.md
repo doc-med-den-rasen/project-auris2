@@ -1,3 +1,4 @@
+> **AURIS-Fork:** Dieser Zweig enthält das abgeschlossene Projekt AURIS (Endstand 0.5.1). Siehe [Abschlussdokument](/docs/auris/ABSCHLUSS.md). Der folgende Text stammt vom Original GalaxyBudsClient.
 
 <p align="center">
   English | <a href="/docs/README_chs.md">中文(简体)</a> | <a href="/docs/README_cht.md">中文(繁體)</a> | <a href="/docs/README_rus.md">Русский</a> | <a href="/docs/README_jpn.md">日本語</a> | <a href="/docs/README_ukr.md">Українська</a> | <a href="/docs/README_kor.md">한국어</a> | <a href="/docs/README_cze.md">Česky</a> | <a href="/docs/README_tr.md">Türkçe</a> | <a href="/docs/README_gr.md">Ελληνικά</a> | <a href="/docs/README_pt.md">Português</a> | <a href="/docs/README_vnm.md">Tiếng Việt</a> <br>

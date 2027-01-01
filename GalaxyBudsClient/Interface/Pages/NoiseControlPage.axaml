@@ -16,7 +16,23 @@
     </Design.DataContext>
 
     <ScrollViewer>
-        <StackPanel Spacing="8" Margin="{StaticResource AppPageMargin}">
+      <StackPanel Spacing="8" Margin="{StaticResource AppPageMargin}">
+        <controls:SettingsGroup IsVisible="{Binding HasLive}">
+            <controls:SettingsSliderItem
+                Content="Lautstärke"
+                Description="{Binding Live.LoudnessText}"
+                Symbol="Speaker2"
+                TickPlacement="None"
+                Minimum="0"
+                Maximum="100"
+                Value="{Binding Live.Loudness}" />
+            <controls:SettingsSymbolItem
+                Content="Status"
+                Description="{Binding Live.StatusText}"
+                Symbol="Info" />
+        </controls:SettingsGroup>
+
+        <StackPanel Spacing="8">
             <Interaction.Behaviors>
                 <ext:RequiresConnectedDeviceBehavior />
             </Interaction.Behaviors>
@@ -152,6 +168,7 @@
             </controls:SettingsGroup>
 
         </StackPanel>
+      </StackPanel>
     </ScrollViewer>
 
 </UserControl>

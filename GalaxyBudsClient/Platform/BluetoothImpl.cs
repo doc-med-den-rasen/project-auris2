@@ -390,17 +390,20 @@ public sealed partial class BluetoothImpl : ReactiveObject, IDisposable
         if (msg.Id is MsgIds.RESET or MsgIds.RESET_BATTERY_SOC_CYCLE or MsgIds.HIDDEN_CMD_MODE
             or MsgIds.HIDDEN_CMD_DATA or MsgIds.HIDDEN_FACTORYINFO_MODE1 or MsgIds.HIDDEN_FACTORYINFO_MODE2
             or MsgIds.HIDDEN_FACTORYINFO_MODE3 or MsgIds.SET_DEBUG_MODE or MsgIds.UNK_DUMP_BONDED_DEVICES
-            or MsgIds.USAGE_REPORT)
+            or MsgIds.USAGE_REPORT or MsgIds.SET_FMM_CONFIG)
             return false;
         if (CurrentModel != Models.Buds4Pro)
             return true;
-        if (msg.Id == MsgIds.CUSTOMIZE_AMBIENT_SOUND)
-            return false;
-        if (msg.Id != MsgIds.AMBIENT_VOLUME)
-            return true;
-        return msg.Payload is [<= 4] && DeviceMessageCache.Instance.ExtendedStatusUpdate is
-            { TargetModel: Models.Buds4Pro, Revision: 4, AmbientCustomVolumeOn: false,
-              NoiseControlMode: NoiseControlModes.AmbientSound };
+        var ambient = GalaxyBudsClient.Model.Auris.AmbientState.Instance;
+        return msg.Id switch
+        {
+            MsgIds.CUSTOMIZE_AMBIENT_SOUND =>
+                GalaxyBudsClient.Model.Auris.AmbientProfile.IsCustomizationAllowed(msg.Payload, ambient.Current, ambient.Original),
+            MsgIds.EXTRA_HIGH_AMBIENT => ambient.Current != null && msg.Payload is [<= 1],
+            MsgIds.AMBIENT_VOLUME => msg.Payload is [<= 4] && ambient is
+                { Current.Enabled: false, Mode: NoiseControlModes.AmbientSound },
+            _ => true
+        };
     }
 
     public Task SendAltAsync(SppAlternativeMessage msg) => Task.CompletedTask;
